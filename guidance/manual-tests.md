@@ -210,6 +210,12 @@ drop-well, `demo.ts`, or the load pipeline:
   "testcard (built-in)". No file picker should open from the button click.
 - **D2 (starters)** Fresh load -> upload an image -> stage 2 shows ♥ ★ ⚡ -> each
   adds an icon + renders; clicking a starter must NOT open the file picker.
+- **D2b (stays windowed)** The demo and starter buttons sit inside the clickable
+  screen. Clicking one, or pressing Enter / Space on it, must render WITHOUT
+  maximizing. Clicking the mosaic afterwards still maximizes, Esc restores.
+- **D2c (idle layout)** Fresh load at 1440, 800x600 and 390 wide: the invader and
+  the demo button sit fully inside the screen, the webring is no wider than the
+  page, and nothing scrolls.
 - **D3 (still swappable)** After the demo, uploading a real image replaces the
   test card (resample path), and added SVGs join the built-in heart in the list.
 - **D4 (ramp packs)** PLAY DEMO -> each ramp button (moon/signal/shades) replaces
@@ -217,7 +223,8 @@ drop-well, `demo.ts`, or the load pipeline:
   strip the phases/bars/shades must run dense (dark) -> sparse (light).
 - **D5 (3D poster)** PLAY DEMO -> "3D POSTER MODE" -> red/cyan ghost pairs at
   offset 2, controls sync (layered on, style anaglyph); with motion already on,
-  the heavy-combo modal must appear first.
+  the heavy-combo modal must appear first. Focus lands on the cancel button;
+  Esc, × and cancel all close it, change nothing, and return focus.
 - **D6 (mirror mode)** MIRROR MODE -> browser asks for camera -> the mosaic is
   you, live (~7fps), horizontally flipped like a mirror; STOP freezes the last
   frame and sliders/exports work on it. Deny the camera -> "NO SIGNAL" in the

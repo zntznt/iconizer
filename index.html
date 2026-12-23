@@ -124,7 +124,8 @@
          overflows onto neighbouring windows). Width = the full column; height
          derives from 4:3. The bezel stays column-bound. */
       .hero:has(#out:empty) { align-items: center; }
-      .hero:has(#out:empty) .crt { width: 100%; }
+      /* the cap turns the free height into a 4:3 width, so a short window doesn't scroll */
+      .hero:has(#out:empty) .crt { width: 100%; max-width: max(400px, calc((100dvh - var(--taskbar-h) - 156px) * 4 / 3)); }
       .hero:has(#out:empty) .crt-screen { aspect-ratio: 4 / 3; width: 100%; height: auto; }
       /* maximized: pop out of the grid, fill the VERTICAL space. Width follows the
          image (centered) — borders hug the picture, not the viewport edges. */
@@ -210,7 +211,9 @@
       /* ---- desktop layout: CRT flanked by two rails of windows ---- */
       .desktop {
         display: flex; flex-direction: column; gap: 14px; padding: 8px 14px;
-        margin: 0 auto; max-width: 1400px; align-items: stretch;
+        /* width is load-bearing: auto margins switch off flex stretching, so without
+           it the desktop shrinks to its content. */
+        margin: 0 auto; width: 100%; max-width: 1400px; align-items: stretch;
       }
       /* below 1000px the rails 'dissolve' so their windows stack in the single
          flex column (hero first in source -> pinned on top for mobile). */
@@ -465,7 +468,7 @@
          If you ever wrap the desktop + ringbox in a shared flex/grid, give the
          ringbox `order: 999` (or make it the last child) to preserve this. */
       .ringbox {
-        max-width: 720px; padding: 6px 8px; text-align: center;
+        width: 100%; max-width: 720px; padding: 6px 8px; text-align: center;
         /* margin-top:auto eats the leftover space ABOVE the webring, dropping it to
            the bottom of the flex column; the 14px top keeps a gap from the windows
            when content IS tall, the 5px bottom margin is the small gap to the taskbar. */
@@ -1018,7 +1021,7 @@
     <!-- Win98 "system requirements" warning for the heavy layered+motion combo -->
     <div id="heavyModal" class="modal-backdrop" hidden>
       <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="heavyTitle">
-        <div class="dialog-bar"><span id="heavyTitle">⚠️ System Requirements.exe</span><span class="btns" aria-hidden="true"><i>×</i></span></div>
+        <div class="dialog-bar"><span id="heavyTitle">⚠️ System Requirements.exe</span><span class="btns" aria-hidden="true"><i id="heavyClose">×</i></span></div>
         <div class="dialog-body">
           <p><span class="warn-ico">⚠️</span> <b>WHOA THERE, POWER USER.</b></p>
           <p>You're about to run <b>Layered Color</b> AND <b>Motion FX</b> at the same time. This is, technically speaking, <b>super duper resource intensive</b> ··· every little icon is doing blend mode math <i>and</i> animating, all at once. 💀</p>

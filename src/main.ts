@@ -17,18 +17,22 @@ const out = $('out');
 // Show the Win98 system-requirements modal; resolve true if the user proceeds.
 function confirmHeavy(): Promise<boolean> {
   const modal = $('heavyModal');
+  const opener = document.activeElement as HTMLElement | null;
+  const listeners = new AbortController();
   modal.hidden = false;
+  $('heavyCancel').focus(); // the safe choice, so a stray Enter backs out
   return new Promise((resolve) => {
     const done = (ok: boolean) => {
       modal.hidden = true;
-      $('heavyOk').removeEventListener('click', onOk);
-      $('heavyCancel').removeEventListener('click', onCancel);
+      listeners.abort();
+      opener?.focus();
       resolve(ok);
     };
-    const onOk = () => done(true);
-    const onCancel = () => done(false);
-    $('heavyOk').addEventListener('click', onOk);
-    $('heavyCancel').addEventListener('click', onCancel);
+    const { signal } = listeners;
+    $('heavyOk').addEventListener('click', () => done(true), { signal });
+    $('heavyCancel').addEventListener('click', () => done(false), { signal });
+    $('heavyClose').addEventListener('click', () => done(false), { signal });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(false); }, { signal });
   });
 }
 
@@ -1179,8 +1183,13 @@ function toggleMax(on?: boolean) {
   crt.classList.toggle('maximized', next);
   crt.setAttribute('aria-pressed', String(next));
 }
-crt.addEventListener('click', () => toggleMax());
+// The demo and starter buttons live inside the screen: their events bubble here,
+// so leave those alone or the first render opens maximized.
+crt.addEventListener('click', (e) => {
+  if (!(e.target as HTMLElement).closest('a,button')) toggleMax();
+});
 crt.addEventListener('keydown', (e) => {
+  if (e.target !== crt) return;
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMax(); }
 });
 document.addEventListener('keydown', (e) => {
