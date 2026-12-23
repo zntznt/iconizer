@@ -143,13 +143,14 @@ function refreshMotionPerfNudge() {
   nudgeEl.hidden = !(animated && heavy);
 }
 
+let gifJob: AbortController | null = null; // the GIF export in progress, if any
 // Single source of truth for export button states (the taskbar Save menu rows).
 // SVG/PNG enabled once a render exists; GIF additionally needs motion.
 function refreshExportState() {
   const animated = settings.motion !== 'none';
   $<HTMLButtonElement>('dlSvg').disabled = !rendered;
   $<HTMLButtonElement>('dlPng').disabled = !rendered;
-  $<HTMLButtonElement>('dlGif').disabled = !rendered || !animated;
+  $<HTMLButtonElement>('dlGif').disabled = !gifJob && (!rendered || !animated); // stays live to cancel
 }
 
 // Debounce so dragging a slider doesn't thrash render() on every input event,
@@ -850,32 +851,35 @@ $('dlPng').addEventListener('click', async () => {
     setTimeout(() => { setStatus('ready'); setProg(0); }, 800);
   }
 });
+// The GIF button doubles as its own cancel button while an export runs.
 $('dlGif').addEventListener('click', async () => {
+  if (gifJob) { gifJob.abort(); return; }
   if (!rendered || settings.motion === 'none') return;
   const btn = $<HTMLButtonElement>('dlGif');
   const old = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = 'encoding…';
-  setStatus('exporting'); setProg(15);
-  // coarse progress: the bar creeps while gif.js encodes (no per-frame callback wired).
-  let p = 15;
-  const creep = setInterval(() => { p = Math.min(90, p + 8); setProg(p); }, 200);
+  const job = gifJob = new AbortController();
+  btn.textContent = '✖ Cancel GIF';
+  setStatus('exporting');
+  const progress = (done: number) => {
+    setProg(done * 100);
+    $('progText').textContent = `MAKING GIF… ${Math.round(done * 100)}%`;
+  };
+  progress(0);
   setExportBusy(true);
   // Fewer frames on touch devices: 20 frames of held ImageData can OOM/freeze a
   // phone (and trip the encode timeout); 12 keeps it smooth at a tiny cost.
   const frames = matchMedia('(pointer: coarse)').matches ? 12 : 20;
   try {
     await downloadGif(exportSvg(), settings.motion, settings.motionSpeed, pageColor(settings),
-      +$<HTMLSelectElement>('scale').value, frames);
-    setProg(100);
+      job.signal, progress, +$<HTMLSelectElement>('scale').value, frames);
   } catch {
-    $('progText').textContent = '✖ GIF EXPORT FAILED';
+    $('progText').textContent = job.signal.aborted ? '✖ GIF CANCELLED' : '✖ GIF EXPORT FAILED';
   } finally {
+    gifJob = null;
     setExportBusy(false);
-    clearInterval(creep);
-    btn.disabled = false;
     btn.textContent = old;
-    setTimeout(() => { setStatus('ready'); setProg(0); }, 800);
+    refreshExportState(); // motion may have been switched off meanwhile
+    setTimeout(() => { if (!exportBusy) { setStatus('ready'); setProg(0); } }, 800);
   }
 });
 
@@ -1301,7 +1305,7 @@ function openCrtMenu(x: number, y: number) {
   crtMenu.querySelectorAll<HTMLButtonElement>('.ctx-item').forEach((b) => {
     const a = b.dataset.act!;
     b.disabled = (a === 'svg' || a === 'png' || a === 'copy' || a === 'properties') ? !rendered
-      : a === 'gif' ? (!rendered || settings.motion === 'none') : false; // randomize always on
+      : a === 'gif' ? (!rendered || settings.motion === 'none' || !!gifJob) : false; // randomize always on
   });
   crtMenu.hidden = false;
   // place at the cursor, then nudge back inside the viewport if it would overflow.
@@ -1388,9 +1392,10 @@ document.addEventListener('click', (e) => {
   if (!qsMenu.hidden && !qsMenu.contains(e.target as Node) && e.target !== quickSave) qsMenu.hidden = true;
 });
 // close the menu after picking a format (the export itself fires on the row's own
-// handler). Skip close for a disabled row so the menu doesn't vanish on a no-op.
+// handler). Skip close for a disabled row so the menu doesn't vanish on a no-op, and
+// during a GIF export so its cancel button stays in reach.
 qsMenu.querySelectorAll<HTMLButtonElement>('.qs-item').forEach((item) => {
-  item.addEventListener('click', () => { if (!item.disabled) qsMenu.hidden = true; });
+  item.addEventListener('click', () => { if (!item.disabled && !gifJob) qsMenu.hidden = true; });
 });
 
 // --- minimize / restore windows (genie animation) ---------------------------

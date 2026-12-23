@@ -181,11 +181,20 @@ function motionRuleAt(motion: string, p: number, amp = 1): string {
  * @param motion the active motion key; @param periodSec the cycle length.
  * @param page colour painted behind every frame. The encoder has no transparency, so
  *   see-through pixels (cutout holes, uneven block edges) would come out black.
+ * @param signal aborting it rejects at once and downloads nothing.
+ * @param onProgress called with 0..1 after every frame drawn, then every frame encoded.
  * ponytail: gif.js is the one runtime dep; hand-rolling GIF89a/LZW isn't worth it.
  */
 export async function downloadGif(
-  svg: string, motion: string, periodSec: number, page: string, scale = 1, frames = 20, filename = 'iconizer.gif',
+  svg: string, motion: string, periodSec: number, page: string,
+  signal: AbortSignal, onProgress: (done: number) => void, scale = 1, frames = 20, filename = 'iconizer.gif',
 ): Promise<void> {
+  // Raced against each slow step, so a cancel never waits for the frame in hand.
+  const cancelled = new Promise<never>((_, reject) => {
+    signal.addEventListener('abort', () => reject(new Error('gif export cancelled')), { once: true });
+  });
+  cancelled.catch(() => {}); // it may fire between two races, when nobody is listening
+  const DRAW_SHARE = 0.6; // drawing takes a little over half the time, encoding the rest
   // GIF caps at a smaller base than PNG so animated files stay shareable, and at a
   // smaller SIDE because every frame is held in memory at once (see MAX_GIF_SIDE).
   // ponytail: past 2× the cap binds, so the scale select's 4× yields the same GIF
@@ -269,22 +278,30 @@ export async function downloadGif(
     const ctx = hqContext(canvas, /* readback */ true);
     for (let i = 0; i < frames; i++) {
       const { img, url, done } = decodeSvg(frameSvgAt(i));
-      await done;
-      ctx.fillStyle = page;
-      ctx.fillRect(0, 0, W, H);
-      ctx.drawImage(img, 0, 0, W, H);
-      URL.revokeObjectURL(url);
+      try {
+        await Promise.race([done, cancelled]);
+        ctx.fillStyle = page;
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(img, 0, 0, W, H);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       gif.addFrame(ctx.getImageData(0, 0, W, H), { delay: delayMs });
+      onProgress(DRAW_SHARE * (i + 1) / frames);
     }
-    const blob: Blob = await new Promise((resolve, reject) => {
+    const encoded = new Promise<Blob>((resolve, reject) => {
       gif.on('finished', resolve);
+      gif.on('progress', (p) => onProgress(DRAW_SHARE + (1 - DRAW_SHARE) * Number(p)));
       gif.on('abort', () => reject(new Error('gif encode aborted')));
       const timer = setTimeout(() => reject(new Error('gif encode timed out')), 30000);
       gif.on('finished', () => clearTimeout(timer));
       gif.render();
     });
-    downloadBlob(blob, filename);
+    downloadBlob(await Promise.race([encoded, cancelled]), filename);
   } finally {
+    // done, cancelled or failed: leave no worker behind
+    gif.abort();
+    gif.freeWorkers.forEach((w) => w.terminate());
     URL.revokeObjectURL(workerBlobUrl);
   }
 }

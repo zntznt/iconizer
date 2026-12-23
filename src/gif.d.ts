@@ -11,6 +11,8 @@ declare module 'gif.js' {
     on(event: 'finished', cb: (blob: Blob) => void): void;
     on(event: 'abort' | 'progress', cb: (arg?: unknown) => void): void;
     render(): void;
+    abort(): void; // stops the workers that are encoding
+    freeWorkers: Worker[]; // idle ones, which abort() leaves running
   }
 }
 declare module '*?url' {

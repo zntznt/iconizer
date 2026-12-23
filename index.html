@@ -83,6 +83,8 @@
         position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
         font-family: monospace; font-size: 11px; color: #9bbc0f; text-shadow: none; z-index: 1;
       }
+      /* the count has to read on both the lime fill and the dark track */
+      .sysbar[data-status="exporting"] .prog-text { color: #fff; text-shadow: 1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000; }
       .sysbar[data-status="rendering"] .prog-fill { width: 100%; animation: barber .6s linear infinite; }
       @keyframes barber { from { background-position: 0 0; } to { background-position: 18px 0; } }
       .lcd-led {

@@ -113,6 +113,10 @@ Annotated so nobody prunes them as "obvious":
   40 columns, honeycomb, 2x2 blocks. Holes and edges show the canvas background, not
   black. (Layered modes use white or black, like the screen.) A cutout PNG keeps its
   holes transparent.
+- **E7 (GIF progress and cancel)** While a GIF is made, the top bar counts up and the
+  GIF row reads "Cancel GIF". Cancelling frees the app at once and downloads nothing;
+  a second export right after works. Turning motion off meanwhile keeps the cancel
+  button usable.
 
 ## Phase 4 — Layered quasi-RGB (`render.ts`) — checks for when it lands
 
