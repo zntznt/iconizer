@@ -10,10 +10,17 @@ export type Cell = {
   brightness: number; // 0-1, perceptual luma
 };
 
-/** Rows that keep cells roughly square for a given image and column count. */
-export function rowsFor(imgWidth: number, imgHeight: number, cols: number): number {
+/** Distance between rows, in cell widths. Honeycomb rows sit sqrt(3)/2 of a cell
+ *  apart, so circle-ish icons nest instead of leaving diagonal gaps (the hexagonal
+ *  packing ratio). Sampling and render() both read it here: if they disagree on the
+ *  spacing, the picture comes out stretched. */
+export const rowPitch = (layout: Settings['layout']) => (layout === 'hex' ? Math.sqrt(3) / 2 : 1);
+
+/** Rows that keep the picture's proportions for a given column count. Rows packed
+ *  closer than a full cell (`pitch` < 1) need more of them to cover the height. */
+export function rowsFor(imgWidth: number, imgHeight: number, cols: number, pitch = 1): number {
   const cellW = imgWidth / cols;
-  return Math.max(1, Math.round(imgHeight / cellW));
+  return Math.max(1, Math.round(imgHeight / (cellW * pitch)));
 }
 
 /** Grid dimensions by scanning, not `Math.max(...grid.map(...))`: spreading a
@@ -78,8 +85,9 @@ export function averageCells(
   width: number,
   height: number,
   cols: number,
+  pitch = 1,
 ): Cell[] {
-  const rows = rowsFor(width, height, cols);
+  const rows = rowsFor(width, height, cols, pitch);
   const cells: Cell[] = new Array<Cell>(rows * cols); // exact size is known up front
 
   // Cell rectangle in pixel space, clamped to the edge. The column bounds depend
@@ -183,5 +191,5 @@ export function sample(
   ctx.drawImage(image, 0, 0, width, height);
 
   const { data } = ctx.getImageData(0, 0, width, height);
-  return averageCells(data, width, height, settings.cols);
+  return averageCells(data, width, height, settings.cols, rowPitch(settings.layout));
 }

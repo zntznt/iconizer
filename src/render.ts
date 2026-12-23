@@ -1,5 +1,5 @@
 import type { Cell } from './sample.ts';
-import { poolCells, gridDims } from './sample.ts';
+import { poolCells, gridDims, rowPitch } from './sample.ts';
 import type { Settings } from './settings.ts';
 import type { ParsedSvg } from './parseSvg.ts';
 import { makeTransform, makeOverlay, adjustColor, adjustActive, schemeQuantizes, bayer, rgbToHsl, hslToRgb, type RGB } from './color.ts';
@@ -173,12 +173,6 @@ function makePlacer(icon: ParsedSvg, id: string, mode: RenderMode): Placer {
   return ({ x, y, size }, attrs) => `<g transform="${transform(x, y, size)}"${attrs}>${inner}</g>`;
 }
 
-// Honeycomb row pitch: staggered rows sit sqrt(3)/2 of a cell apart, so circle-
-// ish icons nest instead of leaving diagonal gaps (the hexagonal packing ratio).
-const HEX_PITCH = Math.sqrt(3) / 2;
-/** Vertical distance between row origins for the current layout. */
-const rowPitch = (settings: Settings) => (settings.layout === 'hex' ? CELL * HEX_PITCH : CELL);
-
 /** Centered placement box for a cell's icon at a given scale factor. brick/hex
  *  shift odd rows half a cell right; hex also tightens the row pitch. Placement
  *  math only: same node count as the square grid. Reads the row pitch and the
@@ -347,7 +341,7 @@ function makePlan(settings: Settings, cols: number, rows: number, iconCount: num
   const fixedDeg = settings.rotate === 'fixed' ? settings.rotateDeg : 0;
   return {
     settings,
-    pitch: rowPitch(settings),
+    pitch: CELL * rowPitch(settings.layout),
     offsetRows: settings.layout !== 'grid',
     inks,
     blend,
@@ -460,7 +454,7 @@ export function render(grid: Cell[], icons: ParsedSvg[], settings: Settings, mod
   // here, naturally smaller when pooled (fewer, bigger cells). brick/hex odd
   // rows overhang half a cell on the right; hex packs rows tighter vertically.
   const shift = settings.layout !== 'grid' && rows > 1 ? CELL / 2 : 0;
-  const pitch = rowPitch(settings);
+  const pitch = CELL * rowPitch(settings.layout);
   const w = cols * CELL + shift;
   const h = r1(CELL + (rows - 1) * pitch);
   // Rendered (pixel) size = the UN-pooled canvas, so the footprint stays constant

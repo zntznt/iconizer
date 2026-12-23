@@ -119,15 +119,18 @@ const SMOOTH_CELL_BUDGET = 2500; // ≈ 50×50; motion is smooth at/below this
 // Row count of the current grid, cached: gridDims scans every cell, and the grid
 // only changes when we re-sample. 0 means "not computed yet".
 let gridRows = 0;
+function rowCount(): number {
+  if (!gridRows && cells) gridRows = gridDims(cells).rows;
+  return gridRows;
+}
 const nudgeEl = document.getElementById('motionPerfNudge');
 function refreshMotionPerfNudge() {
   if (!nudgeEl) return;
   const animated = settings.motion !== 'none' && !settings.layered;
   let heavy = false;
   if (animated && cells) {
-    if (!gridRows) gridRows = gridDims(cells).rows;
     const block = Math.max(1, settings.blockSize);
-    const effectiveCells = (settings.cols * gridRows) / (block * block);
+    const effectiveCells = (settings.cols * rowCount()) / (block * block);
     heavy = effectiveCells > SMOOTH_CELL_BUDGET;
   }
   nudgeEl.hidden = !(animated && heavy);
@@ -484,7 +487,7 @@ $('iconList').addEventListener('click', (e) => {
   redraw();
 });
 
-// cols and background change the sampled grid, so they must re-sample. Deferred
+// cols, layout and background change the sampled grid, so they must re-sample. Deferred
 // to the debounced redraw: the raw input event fires dozens of times per slider
 // drag and sample() walks the whole image. (The decoded bitmap is cached from
 // load, so even then it's just a re-sample, no re-decode.)
@@ -520,11 +523,13 @@ $('background').addEventListener('input', (e) => {
   scheduleRedraw();
 });
 
-// layout and cutout only change placement / which cells emit — no resample.
+// layout re-samples: honeycomb rows sit closer together, so it needs more of them.
 $('layout').addEventListener('change', (e) => {
   settings.layout = (e.target as HTMLSelectElement).value as Settings['layout'];
+  resample();
   scheduleRedraw();
 });
+// cutout only changes which cells emit, so no resample.
 const cutoutLabel = (v: number) => (v > 0 ? `> ${v.toFixed(2)} gone` : 'off');
 $('cutout').addEventListener('input', (e) => {
   settings.cutout = +(e.target as HTMLInputElement).value;
@@ -1240,9 +1245,9 @@ function openProperties() {
   // dimensions: the export SVG's width/height attrs are the real pixel footprint.
   const wh = /width="([\d.]+)" height="([\d.]+)"/.exec(svg); // hex height is fractional
   const dims = wh ? `${wh[1]} x ${wh[2]} px` : 'not rendered yet';
-  // cells = cols x rows after pooling; derive rows from the viewBox (H / CELL=16).
-  const vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg);
-  const cols = settings.cols, rows = vb ? Math.round(+vb[2] / 16) : 0;
+  // cells = cols x rows after pooling (blockSize merges N x N into one, rounding up).
+  const block = Math.max(1, settings.blockSize);
+  const cols = Math.ceil(settings.cols / block), rows = Math.ceil(rowCount() / block);
   const cellCount = svg ? cols * rows : 0;
 
   const rows2: [string, string][] = [

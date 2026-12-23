@@ -31,8 +31,12 @@ Annotated so nobody prunes them as "obvious":
 - **S1** Upload an image AND an SVG (nothing renders until both are present).
   Properties, from the CRT right-click menu or the Start menu, reports
   `Cells: N (cols x rows)` where N = cols × rows for the image's aspect ratio.
+  Honeycomb reports about 15% more rows than grid for the same picture, because its
+  rows sit closer together.
   No console errors. (Nothing logs to the console any more; the count moved
   into the UI.)
+- **S1b (layout proportions)** Switch grid, brick, honeycomb on a photo with a circle
+  in it: the circle stays round and the picture keeps its shape in all three.
 - **S2 (transparency)** Upload a PNG with transparency. Set the canvas background
   to white FIRST: the default `#0d120d` is itself near black, so the check cannot
   otherwise tell the fixed behaviour from the bug it guards. Cells over transparent
