@@ -225,6 +225,9 @@ drop-well, `demo.ts`, or the load pipeline:
 - **D2c (idle layout)** Fresh load at 1440, 800x600 and 390 wide: the invader and
   the demo button sit fully inside the screen, the webring is no wider than the
   page, and nothing scrolls.
+- **D2d (Start menu)** All four hold checkboxes and their emoji sit inside the menu
+  at desktop and phone widths. "My Pic (See?)" opens Properties by click, Enter and
+  Space.
 - **D3 (still swappable)** After the demo, uploading a real image replaces the
   test card (resample path), and added SVGs join the built-in heart in the list.
 - **D4 (ramp packs)** PLAY DEMO -> each ramp button (moon/signal/shades) replaces

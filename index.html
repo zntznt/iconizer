@@ -288,6 +288,7 @@
         background: var(--face); box-shadow: var(--bevel-down); padding: 9px; margin-top: 2px;
         display: flex; flex-direction: column; gap: 8px;
       }
+      .inset .dw-nudge { color: #3a4a1a; } /* the pale green is for the dark screen, not a grey panel */
       .inset .teach { font-family: var(--cursive); font-size: 12px; color: #5a2d6e; }
 
       .divider { text-align: center; color: var(--magenta); letter-spacing: 4px; font-size: 12px; }
@@ -330,7 +331,7 @@
       body.no-media .task { display: none; }
       body.no-media .tasks::before {
         content: '▸ drop a picture in the screen to begin ✦';
-        font-family: var(--cursive); font-size: 13px; color: #5a6a3a;
+        font-family: var(--cursive); font-size: 13px; color: #3a4a1a;
         white-space: nowrap; align-self: center; padding-left: 6px;
       }
       /* in-view window: pressed-in with a sky tint (focused look) */
@@ -365,12 +366,14 @@
       .sm-avatar { font-size: 22px; background: #fff3; border-radius: 50%; padding: 2px 4px; line-height: 1; }
       .sm-uname { font-family: monospace; font-weight: bold; font-size: 12px; overflow: hidden; text-overflow: ellipsis; text-shadow: 1px 1px #000; }
       .sm-banner { font-family: var(--cursive); font-size: 11px; color: var(--navy); text-align: center; padding: 4px; border-bottom: 1px solid #808080; }
-      .sm-group { font-size: 11px; font-weight: bold; color: #555; padding: 6px 6px 2px; }
+      .sm-group { font-size: 11px; font-weight: bold; color: #444; padding: 6px 6px 2px; }
       /* Surprise Lab holds, folded into the Start menu under Surprise Me. */
-      .sm-holds { display: flex; align-items: center; gap: 6px; padding: 2px 8px 6px; font-size: 13px; }
+      .sm-holds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 8px 6px; font-size: 13px; }
       .sm-holds-cap { font-family: var(--cursive); color: var(--navy); white-space: nowrap; }
       .sm-holds label { cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+      .sm-holds input { margin: 0; }
       .sm-link, .sm-about { display: block; padding: 6px 10px; text-decoration: none; color: var(--ink); font-size: 13px; }
+      button.sm-link { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; }
       .sm-link:hover, .sm-link:focus-visible { background: var(--navy); color: #fff; }
       /* My Favorites flyout submenu (Win98 Programs ▸ pattern). Parent stays
          highlighted while open; the submenu floats to the right, reusing .sm-link. */
@@ -401,7 +404,7 @@
       .tb-undo { flex: none; display: flex; gap: 3px; }
       .tb-undo .btn98 { padding: 4px 9px; font-size: 13px; }
       .tb-undo .btn98:disabled { color: #808080; }
-      .sm-about { color: #555; font-style: italic; font-size: 12px; }
+      .sm-about { color: #444; font-style: italic; font-size: 12px; }
       .arcade-btn {
         display: block; width: calc(100% - 8px); margin: 4px; padding: 8px 12px; border: 0; cursor: pointer;
         font-size: 14px; font-weight: bold; color: #fff; border-radius: 8px;
@@ -494,7 +497,7 @@
         background: var(--face); color: var(--navy); box-shadow: var(--bevel-up);
         padding: 5px 10px; text-decoration: none; font-weight: bold; font-size: 13px;
       }
-      .ring-site:hover { box-shadow: var(--bevel-down); color: var(--magenta); }
+      .ring-site:hover { box-shadow: var(--bevel-down); background: #100022; color: var(--magenta); }
       .ring-foot { font-size: 11px; color: var(--magenta); margin-top: 2px; }
       @media (max-width: 640px) { .ringbox { margin-bottom: 8px; } }
 
@@ -521,9 +524,9 @@
       /* properties sheet body */
       .props-head { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #808080; margin-bottom: 10px; }
       .props-icon { font-size: 34px; line-height: 1; }
-      .props-type { color: #555; font-size: 12px; }
+      .props-type { color: #444; font-size: 12px; }
       .props-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 13px; }
-      .props-grid .k { color: #555; }
+      .props-grid .k { color: #444; }
       .props-grid .v { font-family: monospace; }
       /* CRT right-click context menu — a floating Win98 menu */
       .ctx-menu {
@@ -977,7 +980,7 @@
           <div class="sm-link sm-parent" role="menuitem" tabindex="0" aria-haspopup="menu" aria-expanded="false">📁 My Favorites <span class="sm-caret">▸</span></div>
           <div class="sm-submenu" id="presetList" role="menu" aria-label="My Favorites"></div>
         </div>
-        <div id="propsMenuItem" class="sm-link" role="menuitem" tabindex="0">🖥️ My Pic (See?)</div>
+        <button id="propsMenuItem" class="sm-link" type="button" role="menuitem">🖥️ My Pic (See?)</button>
         <div class="sm-group">Network Neighborhood</div>
         <a class="sm-link" role="menuitem" href="https://www.spacejam.com/1996/" target="_blank" rel="noopener noreferrer">🏀 Space Jam (1996)</a>
         <a class="sm-link" role="menuitem" href="https://www.cameronsworld.net" target="_blank" rel="noopener noreferrer">🌐 Cameron's World</a>
