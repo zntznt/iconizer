@@ -22,7 +22,7 @@ merge (the branch predates live mode, the color stage, and the layered rework):
 Cutout + layered keeps the forced blend page (transparency would break the
 multiply/screen resolve); transparent cutout is a solid-mode feature.
 
-The branch is now historical; safe to delete.
+The branch was deleted on 2026-12-23. Its one commit was f2d732c.
 
 ## (template for future parked work)
 
@@ -66,4 +66,4 @@ shipped app smooth.
 Do (1) first, then merge `parked/per-cell-effects`. The features don't need
 rework — only the gate around the expensive state.
 
-**To resume:** `git checkout parked/per-cell-effects` (or branch off it).
+**To resume:** nothing left to resume, see HARVESTED above.

@@ -90,7 +90,7 @@ parked over a perf cliff (heavy combos -> 24k+ animated DOM nodes), then brought
 back once the gate shipped (the heavy-combo warning modal + the motion perf
 nudge). They are all on `main` now; spacing was dropped as redundant with
 `iconScale`. See `guidance/parked.md` for what changed on the way in. The
-`parked/per-cell-effects` branch is historical.
+`parked/per-cell-effects` branch has been deleted.
 
 ## Deliberately skipped (add when needed)
 
