@@ -228,6 +228,9 @@ drop-well, `demo.ts`, or the load pipeline:
 - **D2d (Start menu)** All four hold checkboxes and their emoji sit inside the menu
   at desktop and phone widths. "My Pic (See?)" opens Properties by click, Enter and
   Space.
+- **D2e (phone taskbar)** At 360 to 430 wide the taskbar shows all five window
+  buttons as emoji without scrolling, and a screen reader still reads their names.
+  At 320 the strip scrolls sideways.
 - **D3 (still swappable)** After the demo, uploading a real image replaces the
   test card (resample path), and added SVGs join the built-in heart in the list.
 - **D4 (ramp packs)** PLAY DEMO -> each ramp button (moon/signal/shades) replaces

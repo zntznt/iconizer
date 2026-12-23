@@ -289,7 +289,7 @@
         display: flex; flex-direction: column; gap: 8px;
       }
       .inset .dw-nudge { color: #3a4a1a; } /* the pale green is for the dark screen, not a grey panel */
-      .inset .teach { font-family: var(--cursive); font-size: 12px; color: #5a2d6e; }
+      .teach { font-family: var(--cursive); font-size: 12px; color: #5a2d6e; }
 
       .divider { text-align: center; color: var(--magenta); letter-spacing: 4px; font-size: 12px; }
 
@@ -443,6 +443,15 @@
         .prog { flex: 1 1 0; min-width: 0; }
         .prog-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .sysbar-cap { max-width: 50vw; }
+        /* taskbar: just the emoji, so all five windows fit without scrolling. The
+           names stay in the page for screen readers. */
+        .taskbar { gap: 4px; }
+        .start-btn { padding: 4px 8px; }
+        .tasks { gap: 2px; }
+        .task { flex: 1 0 24px; padding: 4px 0; font-size: 16px; text-align: center; }
+        .task-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .tb-undo .btn98 { padding: 4px 7px; }
+        body.no-media .tasks::before { content: '▸ add a picture'; padding-left: 0; }
         /* M7: minimize tucks a short distance + fades, instead of flinging 60vh
            across the stacked column. */
         .win.minimizing { transform: translateY(40px) scale(.6); }
@@ -702,7 +711,7 @@
             <div class="row"><label>offset <input id="layerOffset" type="range" min="0" max="6" step="0.5" value="2" /></label><span class="val" id="layerOffsetVal">2</span></div>
             <div class="teach" id="halftoneHint" hidden>▸ crank the offset to fan the rotated channels into a newsprint rosette 🗞️</div>
             <div class="row"><label><input id="perChannelIcons" type="checkbox" /> each channel = a different icon</label></div>
-            <div class="teach" id="perChannelHint" hidden>▸ add 2+ icons up top, then crank the offset — the channels only resolve at offset 0 ✦</div>
+            <div class="teach" id="perChannelHint" hidden>▸ add 2+ icons up top. Low offset = truer colours, high offset = shapes drift apart ✦</div>
             <div class="dw-nudge">⚠ heavy with Motion FX on a big grid. Drop columns if it chugs</div>
           </div>
         </div>
@@ -1000,11 +1009,11 @@
         <span class="flag"></span>Start
       </button>
       <div class="tasks" id="tasks">
-        <button class="task btn98" type="button" data-win="winPics">🖼️ My&nbsp;Pictures</button>
-        <button class="task btn98" type="button" data-win="winGrid">⚙️ Grid</button>
-        <button class="task btn98" type="button" data-win="winLayer">🌈 Layered</button>
-        <button class="task btn98" type="button" data-win="winScheme">🎨 Scheme</button>
-        <button class="task btn98" type="button" data-win="winMotion">✨ Motion</button>
+        <button class="task btn98" type="button" data-win="winPics">🖼️ <span class="task-name">My&nbsp;Pictures</span></button>
+        <button class="task btn98" type="button" data-win="winGrid">⚙️ <span class="task-name">Grid</span></button>
+        <button class="task btn98" type="button" data-win="winLayer">🌈 <span class="task-name">Layered</span></button>
+        <button class="task btn98" type="button" data-win="winScheme">🎨 <span class="task-name">Scheme</span></button>
+        <button class="task btn98" type="button" data-win="winMotion">✨ <span class="task-name">Motion</span></button>
       </div>
       <div class="tb-undo">
         <button id="undoBtn" class="btn98" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>◀</button>

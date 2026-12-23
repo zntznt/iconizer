@@ -6,9 +6,9 @@ Upload a picture and an SVG icon. Iconizer renders the picture as a **photomosai
 where every grid cell is a tinted, scaled copy of your icon. Tune the grid, the
 colours, and the motion; export the result as a crisp SVG, a PNG, or an animated GIF.
 
-The whole thing runs in a Y2K / Windows-98 fake desktop, with draggable `.exe`
-windows, a Start menu, a scrolling webring, and an animated moiré backdrop drawn
-live with p5.js.
+The whole thing runs in a Y2K / Windows-98 fake desktop, with `.exe` windows
+you can minimize, a Start menu, a scrolling webring, and an animated moiré backdrop
+drawn live with p5.js.
 
 **Live:** https://zntznt.com/iconizer
 
