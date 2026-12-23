@@ -231,6 +231,10 @@ drop-well, `demo.ts`, or the load pipeline:
 - **D2e (phone taskbar)** At 360 to 430 wide the taskbar shows all five window
   buttons as emoji without scrolling, and a screen reader still reads their names.
   At 320 the strip scrolls sideways.
+- **D2f (taskbar tap)** On a phone, scroll to the top and tap a taskbar button: the
+  page scrolls to that window. Tap again: it minimizes. Tap again: it comes back in
+  view. With the screen maximized over the windows, a tap closes it and shows the
+  window. On a desktop, a visible window still minimizes on the first click.
 - **D3 (still swappable)** After the demo, uploading a real image replaces the
   test card (resample path), and added SVGs join the built-in heart in the list.
 - **D4 (ramp packs)** PLAY DEMO -> each ramp button (moon/signal/shades) replaces

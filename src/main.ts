@@ -1438,20 +1438,40 @@ function minimizeWin(win: HTMLElement) {
   win.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform') finish(); }, { once: true });
   setTimeout(finish, 400);
 }
+/** Can the user see this window? True when it is what shows at its own centre, so
+ *  scrolled away, or hidden behind the maximized screen, both count as no. */
+function inView(win: HTMLElement): boolean {
+  const r = win.getBoundingClientRect();
+  return win.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+}
+/** Scroll to a window, closing the maximized screen first if it would cover it. */
+function goToWin(win: HTMLElement) {
+  const r = win.getBoundingClientRect(), c = crt.getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  if (crt.classList.contains('maximized') && x > c.left && x < c.right) toggleMax(false);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  win.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+}
 function restoreWin(win: HTMLElement, scroll = true) {
   taskFor(win)?.classList.remove('stowed');
   if (!win.classList.contains('minimized')) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { win.classList.remove('minimized'); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    win.classList.remove('minimized');
+    if (scroll) goToWin(win);
+    return;
+  }
   // Pop back into the grid AT the shrunk state (.minimizing transform), force the
   // browser to actually PAINT that shrunk frame (reading offsetWidth flushes layout),
   // THEN remove .minimizing so the transform transitions from shrunk -> normal. Without
   // the forced reflow, going display:none -> grid + removing .minimizing in the same
   // frame gives the transition no "from" value, so it snaps with no genie.
-  win.classList.add('minimizing');
+  win.style.transition = 'none'; // hold the genie while the scroll target is measured
   win.classList.remove('minimized');
+  if (scroll) goToWin(win); // before shrinking: the shrunk pose sits lower than the window
+  win.classList.add('minimizing');
   void win.offsetWidth; // force reflow so the shrunk state is the painted "from"
+  win.style.transition = '';
   requestAnimationFrame(() => win.classList.remove('minimizing'));
-  if (scroll) win.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // All control windows in boot order. On first load they start minimized (just the
@@ -1482,11 +1502,13 @@ document.querySelectorAll<HTMLElement>('.win .mini').forEach((btn) => {
   btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 });
 
-// taskbar task button: minimized -> restore; visible -> minimize (Win98 toggle).
+// taskbar task button: minimized -> restore; in view -> minimize (Win98 toggle);
+// open but out of sight -> go to it, so a tap never hides a window you can't see.
 tasks.forEach((t) => t.addEventListener('click', () => {
   const win = $(t.dataset.win!);
   if (win.classList.contains('minimized')) restoreWin(win);
-  else minimizeWin(win);
+  else if (inView(win)) minimizeWin(win);
+  else goToWin(win);
 }));
 
 // IntersectionObserver lights the in-view (non-minimized) window's task button.
