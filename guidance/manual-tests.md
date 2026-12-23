@@ -239,6 +239,9 @@ drop-well, `demo.ts`, or the load pipeline:
   and Shift+Tab never land on a page control behind the dialog. In Properties, OK, ×
   (click or Enter), Esc and the backdrop all close it, and focus returns to Start or
   to the screen, whichever opened it. Afterwards every control works again.
+- **D2h (sideways phone)** Fresh load at 844x390 and 568x320: the whole start screen
+  shows above the taskbar with no scrolling, before and after picking a picture. The
+  webring is hidden there and comes back with the first mosaic.
 - **D3 (still swappable)** After the demo, uploading a real image replaces the
   test card (resample path), and added SVGs join the built-in heart in the list.
 - **D4 (ramp packs)** PLAY DEMO -> each ramp button (moon/signal/shades) replaces

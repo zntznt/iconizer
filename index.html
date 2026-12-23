@@ -509,6 +509,17 @@
       .ring-site:hover { box-shadow: var(--bevel-down); background: #100022; color: var(--magenta); }
       .ring-foot { font-size: 11px; color: var(--magenta); margin-top: 2px; }
       @media (max-width: 640px) { .ringbox { margin-bottom: 8px; } }
+      /* Start page on a phone held sideways: too short for a 4:3 screen plus the
+         webring. The webring waits for the first mosaic, and the screen takes the
+         height that is left (30 sysbar, 16 desktop padding, 28 bezel). */
+      @media (max-height: 500px) {
+        body.no-media .ringbox { display: none; }
+        .hero:has(#out:empty) { min-height: 0; padding: 0; }
+        .hero:has(#out:empty) .crt-screen { aspect-ratio: auto; min-height: 0; height: calc(100dvh - var(--taskbar-h) - 74px); }
+        .dropwell { padding: 6px; }
+        .dw-face { font-size: 36px; }
+      }
+      @media (max-height: 350px) { .dw-face { display: none; } }
 
       /* ---- Win98 heavy-combo warning dialog ---- */
       .modal-backdrop {
