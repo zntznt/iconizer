@@ -235,6 +235,10 @@ drop-well, `demo.ts`, or the load pipeline:
   page scrolls to that window. Tap again: it minimizes. Tap again: it comes back in
   view. With the screen maximized over the windows, a tap closes it and shows the
   window. On a desktop, a visible window still minimizes on the first click.
+- **D2g (dialogs hold focus)** Open Properties, then the heavy combo warning: Tab
+  and Shift+Tab never land on a page control behind the dialog. In Properties, OK, ×
+  (click or Enter), Esc and the backdrop all close it, and focus returns to Start or
+  to the screen, whichever opened it. Afterwards every control works again.
 - **D3 (still swappable)** After the demo, uploading a real image replaces the
   test card (resample path), and added SVGs join the built-in heart in the list.
 - **D4 (ramp packs)** PLAY DEMO -> each ramp button (moon/signal/shades) replaces

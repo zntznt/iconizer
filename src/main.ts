@@ -12,6 +12,13 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 const out = $('out');
 
+/** Show or hide a dialog. While it is open the rest of the page is inert, so Tab,
+ *  clicks and screen readers cannot reach the controls behind it. */
+function setModal(modal: HTMLElement, open: boolean) {
+  for (const el of document.body.children) if (el !== modal) el.toggleAttribute('inert', open);
+  modal.hidden = !open;
+}
+
 // --- "heavy combo" warning (layered + motion) -------------------------------
 
 // Show the Win98 system-requirements modal; resolve true if the user proceeds.
@@ -19,11 +26,11 @@ function confirmHeavy(): Promise<boolean> {
   const modal = $('heavyModal');
   const opener = document.activeElement as HTMLElement | null;
   const listeners = new AbortController();
-  modal.hidden = false;
+  setModal(modal, true);
   $('heavyCancel').focus(); // the safe choice, so a stray Enter backs out
   return new Promise((resolve) => {
     const done = (ok: boolean) => {
-      modal.hidden = true;
+      setModal(modal, false);
       listeners.abort();
       opener?.focus();
       resolve(ok);
@@ -1240,7 +1247,8 @@ function inkBreakdown(): string | null {
 }
 
 const propsModal = $('propsModal');
-function openProperties() {
+let propsOpener: HTMLElement | null = null; // gets focus back on close
+function openProperties(opener: HTMLElement) {
   const svg = exportSvg(); // built on demand; a modal open can afford one render
   // dimensions: the export SVG's width/height attrs are the real pixel footprint.
   const wh = /width="([\d.]+)" height="([\d.]+)"/.exec(svg); // hex height is fractional
@@ -1267,14 +1275,19 @@ function openProperties() {
 
   $('propsGrid').innerHTML = rows2
     .map(([k, v]) => `<span class="k">${k}</span><span class="v">${v}</span>`).join('');
-  propsModal.hidden = false;
+  propsOpener = opener;
+  setModal(propsModal, true);
   $<HTMLButtonElement>('propsOk').focus();
 }
-function closeProperties() { propsModal.hidden = true; }
+function closeProperties() {
+  setModal(propsModal, false);
+  propsOpener?.focus({ preventScroll: true });
+}
 $('propsOk').addEventListener('click', closeProperties);
 $('propsClose').addEventListener('click', closeProperties);
+$('propsClose').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeProperties(); } });
 $('propsModal').addEventListener('click', (e) => { if (e.target === propsModal) closeProperties(); }); // backdrop
-$('propsMenuItem').addEventListener('click', () => { openProperties(); setStart(false); });
+$('propsMenuItem').addEventListener('click', () => { openProperties(startBtn); setStart(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !propsModal.hidden) closeProperties(); });
 
 // --- CRT right-click context menu (Randomize · export · Properties) -------------
@@ -1310,7 +1323,7 @@ crtMenu.addEventListener('click', (e) => {
     case 'svg': $<HTMLButtonElement>('dlSvg').click(); break;
     case 'png': $<HTMLButtonElement>('dlPng').click(); break;
     case 'gif': $<HTMLButtonElement>('dlGif').click(); break;
-    case 'properties': openProperties(); break;
+    case 'properties': openProperties(crt); break;
     default: break; // unknown/missing data-act: ignore
   }
 });
