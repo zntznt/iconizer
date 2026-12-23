@@ -20,8 +20,9 @@ Feed it two files:
 2. **an SVG icon**, the shape every cell is made of (drop more than one to mix)
 
 …and it samples the picture into a grid, then stamps a coloured copy of your icon
-into each cell. Brighter cells, bigger icons; the icon's colour follows the cell's
-colour. The output is real, exportable artwork, not a screenshot.
+into each cell, so the icon's colour follows the cell's colour. Turn on size by
+brightness and darker cells get bigger icons, like newsprint. The output is real,
+exportable artwork, not a screenshot.
 
 Everything is **100% client-side**. Your image never leaves the browser; there's no
 backend and nothing is stored. That's why it's safe and free to host.
@@ -52,7 +53,7 @@ with `<use>`, which is what keeps a 100×100 grid a small file. Layered
 | `cols`             | grid columns; rows derive from the image aspect ratio               |
 | `blockSize`        | merge N×N sample cells into one averaged icon (`1` = off)           |
 | `iconScale`        | global icon size multiplier (`>1` = icons overlap their cell)       |
-| `sizeByBrightness` | scale each icon by its cell's brightness                            |
+| `sizeByBrightness` | scale each icon by its cell's brightness (darker = bigger)          |
 | `background`       | colour the source is composited onto; sets the CMY floor            |
 | `layered`          | solid-tint path vs. per-cell layered stack                          |
 | `layerStyle`       | `cmy` (multiply-subtract) or `rgb` (channel-proportion solids)      |
