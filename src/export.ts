@@ -194,6 +194,7 @@ export async function downloadGif(
     signal.addEventListener('abort', () => reject(new Error('gif export cancelled')), { once: true });
   });
   cancelled.catch(() => {}); // it may fire between two races, when nobody is listening
+  let stuck: ReturnType<typeof setTimeout> | undefined;
   const DRAW_SHARE = 0.6; // drawing takes a little over half the time, encoding the rest
   // GIF caps at a smaller base than PNG so animated files stay shareable, and at a
   // smaller SIDE because every frame is held in memory at once (see MAX_GIF_SIDE).
@@ -291,15 +292,20 @@ export async function downloadGif(
     }
     const encoded = new Promise<Blob>((resolve, reject) => {
       gif.on('finished', resolve);
-      gif.on('progress', (p) => onProgress(DRAW_SHARE + (1 - DRAW_SHARE) * Number(p)));
+      // Give up only when no frame has finished for 30s: a slow encode is fine, a
+      // stuck one is not. render() reports 0 straight away, which starts the clock.
+      gif.on('progress', (p) => {
+        clearTimeout(stuck);
+        stuck = setTimeout(() => reject(new Error('gif encode stuck')), 30000);
+        onProgress(DRAW_SHARE + (1 - DRAW_SHARE) * Number(p));
+      });
       gif.on('abort', () => reject(new Error('gif encode aborted')));
-      const timer = setTimeout(() => reject(new Error('gif encode timed out')), 30000);
-      gif.on('finished', () => clearTimeout(timer));
       gif.render();
     });
     downloadBlob(await Promise.race([encoded, cancelled]), filename);
   } finally {
-    // done, cancelled or failed: leave no worker behind
+    // done, cancelled or failed: leave no timer or worker behind
+    clearTimeout(stuck);
     gif.abort();
     gif.freeWorkers.forEach((w) => w.terminate());
     URL.revokeObjectURL(workerBlobUrl);

@@ -117,6 +117,8 @@ Annotated so nobody prunes them as "obvious":
   GIF row reads "Cancel GIF". Cancelling frees the app at once and downloads nothing;
   a second export right after works. Turning motion off meanwhile keeps the cancel
   button usable.
+  A slow encode runs as long as it needs; it fails only when no frame has finished
+  for 30 seconds.
 
 ## Phase 4 — Layered quasi-RGB (`render.ts`) — checks for when it lands
 
