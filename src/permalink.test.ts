@@ -38,6 +38,7 @@ for (let s = 0; s < 200; s++) {
   const r = rollRandom(() => { k = (k * 1103515245 + 12345) & 0x7fffffff; return (k % 1000) / 1000; });
   assert.ok(!(r.layered && r.motion !== 'none'),
     `roll #${s} must not enable layered + motion together (got layered=${r.layered}, motion=${r.motion})`);
+  assert.ok(r.layerOffset >= 1, `roll #${s} must separate the inks (at offset 0 Layered looks solid)`);
 }
 
 // Every curated preset must be a COMPLETE Settings (all keys present, so a preset

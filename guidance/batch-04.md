@@ -150,3 +150,16 @@ source pixels are flattened onto in `sample()`.
 `layerStyle:'cmyk'` adds a K ink (gray = max(r,g,b)) for the shadows CMY cannot
 reach, and `layerStyle:'halftone'` rotates all four inks to the canonical print
 screen angles (15/75/0/45).
+
+## APPENDED (2026-12-23): inks no longer shrink
+
+The "Stack geometry" section above is superseded. Shrinking each ink meant only the
+small centre of an icon carried every ink, so the rest was tinted by the first one
+or two and whole pictures drifted toward cyan (or red in RYB). Now every ink is
+drawn at full size and `layerOffset` alone separates them. Its default is 2, since
+at 0 a correct stack is indistinguishable from solid colour.
+
+Two ink fixes came with it. In `cmyk` and `halftone` the colour inks carry only the
+hue, because K already holds the darkness and shadows were being darkened twice.
+`ryb` now works out how much red, yellow and blue paint a colour needs; it used to
+read the wrong channels, so bright red got no red ink.

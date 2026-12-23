@@ -117,8 +117,13 @@ Annotated so nobody prunes them as "obvious":
   See batch-04 append. (Measure: a cell should match its source color within ~2/255.)
 - **L3 (near-white)** A near-white region -> inks near-white -> multiply barely
   darkens -> light cells. A dark region -> all channels subtracted -> near-black.
-- **L4 (offset slider)** Offset > 0 produces the chromatic-aberration shimmer;
-  offset == 0 is clean concentric.
+- **L4 (offset slider)** Offset > 0 produces the chromatic-aberration shimmer.
+  Layered starts at offset 2, so turning it on visibly separates the inks. At
+  offset 0 every ink stacks at full size: CMY and CMYK then look the same as solid
+  colour, which is correct and not a broken toggle.
+- **L4b (subtractive colour)** Red, green, blue and dark areas stay recognizable in
+  CMY, CMYK and halftone at offset 0 to 2. RYB is approximate (blues lean green,
+  shadows lean olive), but red must stay red and yellow must stay yellow.
 - **L5 (layerCount)** 2 vs 3 inks visibly differ.
 
 ## Phase 5 — Color schemes — checks for when it lands

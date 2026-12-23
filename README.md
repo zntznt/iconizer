@@ -56,7 +56,7 @@ with `<use>`, which is what keeps a 100×100 grid a small file. Layered
 | `background`       | colour the source is composited onto; sets the CMY floor            |
 | `layered`          | solid-tint path vs. per-cell layered stack                          |
 | `layerStyle`       | `cmy` (multiply-subtract) or `rgb` (channel-proportion solids)      |
-| `layerOffset`      | px chromatic-aberration nudge (`0` = concentric)                    |
+| `layerOffset`      | px chromatic-aberration nudge (`0` = inks stacked, looks solid)     |
 | `scheme`           | recolour each cell upstream (duotone, etc.)                         |
 | `colorJitter`      | per-cell hue/sat scatter, deterministic (`0` = off); sticker-bomb   |
 | `iconMetric`       | pick each cell's tile by `brightness` (dark→light) or `hue`         |

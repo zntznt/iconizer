@@ -30,7 +30,7 @@ export type Settings = {
   //   rgb       — red/green/blue subpixels    anaglyph — red+cyan 3D-glasses ghosts
   layerStyle: 'cmy' | 'cmyk' | 'ryb' | 'rgb' | 'anaglyph' | 'halftone';
   layerCount: 2 | 3; // cmy/ryb only: inks to stack (3 = full, 2 = drop the last)
-  layerOffset: number; // px chromatic-aberration nudge; 0 = concentric
+  layerOffset: number; // px chromatic-aberration nudge; 0 = inks stacked, reads as solid colour
   // Layered only: draw each ink channel with a DIFFERENT uploaded icon (ink 0 ->
   // icon 0, ink 1 -> icon 1, ...) instead of N copies of the cell's one icon. Fewer
   // icons than inks -> the missing channels fall back to the cell's normal pick, so
@@ -71,7 +71,7 @@ export const defaults: Settings = {
   layered: false,
   layerStyle: 'cmy',
   layerCount: 3,
-  layerOffset: 0,
+  layerOffset: 2, // enough to see the inks separate the moment Layered goes on
   perChannelIcons: false,
   adjust: { ...NEUTRAL_ADJUST },
   colorJitter: 0,

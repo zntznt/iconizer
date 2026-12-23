@@ -117,7 +117,7 @@ export function rollRandom(rnd: () => number = Math.random): Settings {
     background: rnd() < 0.7 ? '#ffffff' : randHex(pick),
     layered,
     layerStyle: choose(LAYER_STYLES),
-    layerOffset: rnd() < 0.5 ? 0 : pick(4),
+    layerOffset: 1 + pick(4), // 1..4: at 0 the inks stack up and Layered looks off
     // per-channel icons only bites with 2+ icons (the roll can't know how many) and
     // is a wilder look, so keep it rare; with one icon it has no visible effect.
     perChannelIcons: rnd() < 0.2,

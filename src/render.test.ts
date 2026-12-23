@@ -273,6 +273,35 @@ const cmykFills = [...cmyk.matchAll(/color="rgb\((\d+),(\d+),(\d+)\)"/g)].map((m
 const kFill = cmykFills[3];
 assert.ok(kFill[0] === kFill[1] && kFill[1] === kFill[2], `K ink is gray (r=g=b), got ${kFill}`);
 
+// Every multiply ink is drawn at the SAME size: the stack only reaches the cell
+// colour where all inks overlap, so a smaller ink would tint its uncovered rim.
+for (const layerStyle of ['cmy', 'cmyk', 'ryb', 'halftone'] as const) {
+  const out = emitCell(mid, { ...defaults, layered: true, layerStyle, layerOffset: 0 });
+  const widths = new Set([...out.matchAll(/ width="([\d.]+)"/g)].map((m) => m[1]));
+  assert.equal(widths.size, 1, `${layerStyle}: all inks share one size, got ${[...widths]}`);
+}
+
+// What a stack of multiply inks prints for a colour, per channel.
+const printed = (layerStyle: 'cmyk' | 'halftone' | 'ryb', r: number, g: number, b: number) => {
+  const out = emitCell({ ...mid, r, g, b }, { ...defaults, layered: true, layerStyle, layerOffset: 0 });
+  const inks = [...out.matchAll(/color="rgb\((\d+),(\d+),(\d+)\)"/g)].map((m) => [+m[1], +m[2], +m[3]]);
+  return [0, 1, 2].map((ch) => inks.reduce((acc, ink) => (acc * ink[ch]) / 255, 255));
+};
+// CMYK and halftone print the cell colour: K must not darken it a second time.
+for (const style of ['cmyk', 'halftone'] as const) {
+  for (const want of [[180, 90, 40], [60, 60, 60], [0, 0, 0], [255, 255, 255], [20, 0, 200]]) {
+    const got = printed(style, want[0], want[1], want[2]);
+    assert.ok(got.every((v, ch) => Math.abs(v - want[ch]) <= 1.5), `${style} prints ${want}, got ${got}`);
+  }
+}
+// RYB is approximate, but each primary must land in its own family.
+const [red, yellow, blue, white] = [[255, 0, 0], [255, 255, 0], [0, 0, 255], [255, 255, 255]]
+  .map(([r, g, b]) => printed('ryb', r, g, b));
+assert.deepEqual(red.map(Math.round), [255, 0, 0], `ryb red stays red, got ${red}`);
+assert.deepEqual(yellow.map(Math.round), [255, 255, 0], `ryb yellow stays yellow, got ${yellow}`);
+assert.ok(blue[2] === 255 && blue[0] === 0 && blue[1] < 140, `ryb blue stays blue, got ${blue}`);
+assert.deepEqual(white, [255, 255, 255], `ryb white stays paper, got ${white}`);
+
 // HALFTONE: 4 CMYK multiply layers, each rotated to its print screen angle and
 // pivoting IN PLACE (fill-box), so offset fans them into a rosette.
 const halftoneOut = emitCell(mid, { ...defaults, layered: true, layerStyle: 'halftone', layerOffset: 2 });

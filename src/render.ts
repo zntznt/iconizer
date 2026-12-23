@@ -232,14 +232,41 @@ const kInk: Ink = {
   color: (r, g, b) => { const v = Math.round(Math.max(r, g, b) * 255); return `rgb(${v},${v},${v})`; },
   dx: 1, dy: -1,
 };
-// RYB: artist primaries. Red removes nothing extra, but we fake the warmer wheel
-// by mapping subtractive inks to red/yellow/blue tints (multiply). Approximate —
-// it's a vibe, not a color-managed conversion.
-const rybInks: Ink[] = [
-  { color: (r) => `rgb(255,${Math.round(r * 255)},${Math.round(r * 255)})`, dx: -1, dy: -1 }, // red ink
-  { color: (_r, _g, b) => `rgb(255,255,${Math.round(b * 255)})`, dx: 1, dy: 1 },               // yellow ink (removes blue)
-  { color: (_r, g) => `rgb(${Math.round(g * 255)},${Math.round(g * 255)},255)`, dx: -1, dy: 1 }, // blue ink (removes green)
-];
+// The colour inks printed UNDER a K layer. K already carries the darkness, so these
+// carry only the hue (each channel divided by the brightest); otherwise shadows are
+// darkened twice. The four inks then multiply back to exactly (r, g, b). Pure black
+// has no hue, so its colour inks are blank and K does all the work.
+const underK = (ink: Ink): Ink => ({
+  ...ink,
+  color: (r, g, b) => {
+    const k = Math.max(r, g, b);
+    return k > 0 ? ink.color(r / k, g / k, b / k) : ink.color(1, 1, 1);
+  },
+});
+const cmykInks: Ink[] = [underK(cmyInk(0)), underK(cmyInk(1)), underK(cmyInk(2)), kInk];
+// RYB: artist primaries. Split a colour into how much red, yellow and blue paint it
+// takes: yellow is what red and green share, leftover green is yellow + blue, and
+// darkness goes into all three. The blue paint keeps half its green so that yellow
+// over blue mixes to green instead of black.
+// ponytail: approximate on purpose, blues lean green and shadows lean olive. A
+// measured paint-mixing table is the upgrade if RYB ever has to match the photo.
+const rybInk = (chan: 0 | 1 | 2, dx: number, dy: number): Ink => ({
+  color: (r, g, b) => {
+    const white = Math.min(r, g, b), dark = 1 - Math.max(r, g, b);
+    const yellow = Math.min(r, g) - white;
+    const green = g - white - yellow;
+    const amount = chan === 0 ? r - white - yellow
+      : chan === 1 ? yellow + green
+        : b - white + green;
+    const paint = Math.min(1, amount + dark);
+    const v = Math.round((1 - paint) * 255);
+    return chan === 0 ? `rgb(255,${v},${v})`
+      : chan === 1 ? `rgb(255,255,${v})`
+        : `rgb(${v},${Math.round((1 - paint / 2) * 255)},255)`;
+  },
+  dx, dy,
+});
+const rybInks: Ink[] = [rybInk(0, -1, -1), rybInk(1, 1, 1), rybInk(2, -1, 1)];
 const rgbInks: Ink[] = [
   { color: (r) => `rgb(${Math.round(r * 255)},0,0)`, dx: -1, dy: -1 },
   { color: (_r, g) => `rgb(0,${Math.round(g * 255)},0)`, dx: 1, dy: 1 },
@@ -256,13 +283,13 @@ const anaglyphInks: Ink[] = [
 // (C 15° / M 75° / Y 0° / K 45°), in CMYK order. With layerOffset > 0 the rotated
 // channels fan apart into a rosette. Multiply-blended over white, like cmyk.
 const HALFTONE_ANGLES = [15, 75, 0, 45];
-const halftoneInks: Ink[] = [cmyInk(0), cmyInk(1), cmyInk(2), kInk]
+const halftoneInks: Ink[] = cmykInks
   .map((ink, i) => ({ ...ink, angle: HALFTONE_ANGLES[i] }));
 
 /** Pick the ink list + blend mode for a style. layerCount trims CMY/RYB to 2. */
 function inksFor(settings: Settings): { inks: Ink[]; blend: 'multiply' | 'screen' } {
   switch (settings.layerStyle) {
-    case 'cmyk': return { inks: [cmyInk(0), cmyInk(1), cmyInk(2), kInk], blend: 'multiply' };
+    case 'cmyk': return { inks: cmykInks, blend: 'multiply' };
     case 'halftone': return { inks: halftoneInks, blend: 'multiply' };
     case 'ryb': return { inks: rybInks.slice(0, settings.layerCount), blend: 'multiply' };
     case 'rgb': return { inks: rgbInks, blend: 'screen' };
@@ -297,7 +324,6 @@ type Plan = {
   // to the WHOLE document, not just the SVG, so a short name like "k" would also
   // hit the Properties dialog's <span class="k"> key cells.
   blendAttr: string;
-  shrink: boolean; // subtractive inks nest concentrically; additive stay full size
   perChannel: boolean; // one icon per ink (needs enough icons to be meaningful)
   rotates: boolean; // any static per-cell rotation at all
   // A 'fixed' tilt is the same angle for every cell, and the halftone screen
@@ -326,7 +352,6 @@ function makePlan(settings: Settings, cols: number, rows: number, iconCount: num
     inks,
     blend,
     blendAttr: mode === 'live' ? ' class="iz-ink"' : ` style="mix-blend-mode:${blend}"`,
-    shrink: blend === 'multiply',
     perChannel: settings.perChannelIcons && iconCount > 1,
     rotates: settings.rotate !== 'none',
     rotatePrefix: fixedDeg ? pivotWrap(r1(fixedDeg)) : null,
@@ -338,21 +363,21 @@ function makePlan(settings: Settings, cols: number, rows: number, iconCount: num
 
 /** A layered cell body: N tinted copies of the icon, each blended against the
  *  shared page (white for multiply styles, black for screen). No per-cell rect
- *  or isolation — the page IS the blend backdrop. Subtractive styles shrink each
- *  successive layer (concentric inks); additive/anaglyph stay full size. */
+ *  or isolation: the page IS the blend backdrop. Every ink is drawn at full size,
+ *  because the inks only add up to the cell colour where all of them overlap;
+ *  layerOffset is what pulls them apart. */
 function layeredBodyOnto(s: string, cell: Cell, plan: Plan, place: Placer, placers: Placer[]): string {
   // Per-channel icons: ink i draws icon i (a different uploaded shape per channel),
   // falling back to the cell's normal placer when there aren't enough icons, so 1
   // icon is byte-identical to before. Off -> every ink uses the cell's one placer.
-  const { settings, inks, shrink, perChannel, inkPrefix, blendAttr } = plan;
+  const { settings, inks, perChannel, inkPrefix, blendAttr } = plan;
   const n = inks.length;
-  const base = scaleFor(cell, settings);
+  const scale = scaleFor(cell, settings);
   const r = cell.r / 255, g = cell.g / 255, b = cell.b / 255;
   const off = settings.layerOffset;
   const op = opAttr(opacityFor(cell, settings)); // fades the whole stack uniformly
   for (let i = 0; i < n; i++) {
     const inkPlace = perChannel ? (placers[i] ?? place) : place;
-    const scale = shrink ? r1(base * (1 - i / n)) : base; // even concentric steps
     const box = cellBox(cell, plan, scale);
     box.x = r1(box.x + inks[i].dx * off);
     box.y = r1(box.y + inks[i].dy * off);
