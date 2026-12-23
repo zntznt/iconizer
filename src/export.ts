@@ -179,10 +179,12 @@ function motionRuleAt(motion: string, p: number, amp = 1): string {
  * static SVG image (verified). N frames over one cycle -> seamless loop.
  *
  * @param motion the active motion key; @param periodSec the cycle length.
+ * @param page colour painted behind every frame. The encoder has no transparency, so
+ *   see-through pixels (cutout holes, uneven block edges) would come out black.
  * ponytail: gif.js is the one runtime dep; hand-rolling GIF89a/LZW isn't worth it.
  */
 export async function downloadGif(
-  svg: string, motion: string, periodSec: number, scale = 1, frames = 20, filename = 'iconizer.gif',
+  svg: string, motion: string, periodSec: number, page: string, scale = 1, frames = 20, filename = 'iconizer.gif',
 ): Promise<void> {
   // GIF caps at a smaller base than PNG so animated files stay shareable, and at a
   // smaller SIDE because every frame is held in memory at once (see MAX_GIF_SIDE).
@@ -268,7 +270,8 @@ export async function downloadGif(
     for (let i = 0; i < frames; i++) {
       const { img, url, done } = decodeSvg(frameSvgAt(i));
       await done;
-      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = page;
+      ctx.fillRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
       URL.revokeObjectURL(url);
       gif.addFrame(ctx.getImageData(0, 0, W, H), { delay: delayMs });

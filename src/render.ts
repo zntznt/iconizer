@@ -200,6 +200,12 @@ function cellBox(cell: Cell, plan: Plan, scale: number): Box {
 // re-blend and that's fine (the user asked for it). Fewer nodes, simpler.
 export const SUBTRACTIVE = new Set(['cmy', 'cmyk', 'ryb', 'halftone']);
 
+/** The colour behind the icons. Layered inks need their blend's identity (white to
+ *  multiply, black to screen) whatever `background` says. */
+export const pageColor = (settings: Settings): string =>
+  !settings.layered ? settings.background
+    : SUBTRACTIVE.has(settings.layerStyle) ? '#ffffff' : '#000000';
+
 // Per-style ink layers. Each entry: how to derive the layer's strength from the
 // cell's r/g/b (0..1 each), and the offset direction for the aberration shimmer.
 // SUBTRACTIVE inks are white-minus-one-channel (multiply); ADDITIVE carry the
@@ -539,8 +545,7 @@ export function render(grid: Cell[], icons: ParsedSvg[], settings: Settings, mod
   // SUBTRACTIVE inks (cmy/cmyk/ryb) multiply -> need a WHITE page (multiply's
   // identity) so the inks resolve to the cell colour with no per-cell rect.
   // ADDITIVE (rgb/anaglyph) screen -> need a BLACK page (screen's identity).
-  let bgFill = settings.background;
-  if (settings.layered) bgFill = SUBTRACTIVE.has(settings.layerStyle) ? '#ffffff' : '#000000';
+  const bgFill = pageColor(settings);
   // Cutout omits the rect so dropped cells are genuinely transparent (the die-cut
   // sticker). EXCEPT in layered mode: the inks multiply/screen against the page,
   // so removing it would break the blend math; there cutout only drops cells.

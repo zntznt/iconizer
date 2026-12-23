@@ -1,7 +1,7 @@
 import { defaults, type Settings } from './settings.ts';
 import { sample, gridDims, type Cell } from './sample.ts';
 import { parseSvg, type ParsedSvg } from './parseSvg.ts';
-import { render } from './render.ts';
+import { render, pageColor } from './render.ts';
 import { downloadSvg, downloadPng, downloadGif, copyPng, canCopyImage } from './export.ts';
 import { PALETTES, GRADIENTS, type Scheme, type RGB } from './color.ts';
 import { syncUrl, settingsFromUrl, rollRandom, rollWithLocks } from './permalink.ts';
@@ -865,7 +865,8 @@ $('dlGif').addEventListener('click', async () => {
   // phone (and trip the encode timeout); 12 keeps it smooth at a tiny cost.
   const frames = matchMedia('(pointer: coarse)').matches ? 12 : 20;
   try {
-    await downloadGif(exportSvg(), settings.motion, settings.motionSpeed, +$<HTMLSelectElement>('scale').value, frames);
+    await downloadGif(exportSvg(), settings.motion, settings.motionSpeed, pageColor(settings),
+      +$<HTMLSelectElement>('scale').value, frames);
     setProg(100);
   } catch {
     $('progText').textContent = '✖ GIF EXPORT FAILED';

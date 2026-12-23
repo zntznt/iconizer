@@ -109,6 +109,10 @@ Annotated so nobody prunes them as "obvious":
   frame is held as raw RGBA until the encode finishes and 2880px never completed
   (measured past a 300s timeout with no file). If you are tempted to "fix" 4x, read
   the comment above `MAX_GIF_SIDE` first. E2's base × scale sizing is PNG only.
+- **E6 (GIF background)** With motion on, download a GIF with cutout set, then one at
+  40 columns, honeycomb, 2x2 blocks. Holes and edges show the canvas background, not
+  black. (Layered modes use white or black, like the screen.) A cutout PNG keeps its
+  holes transparent.
 
 ## Phase 4 — Layered quasi-RGB (`render.ts`) — checks for when it lands
 
